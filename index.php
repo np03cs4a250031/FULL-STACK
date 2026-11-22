@@ -2,59 +2,64 @@
   // Task 5 — the function library is essential, so load it once
   require_once 'functions.php';
 
-  // Task 2 — the repeated course cards now live in one array
-  $featuredCourses = [
-    [
-      "title"       => "Full Stack Web Development",
-      "description" => "Twelve weeks covering HTML, CSS, JavaScript, PHP and MySQL.",
-      "image"       => "images/resource-programming.svg",
-      "alt"         => "Code editor illustration showing a short function",
-      "category"    => ["Level" => "Beginner", "Length" => 12],
-    ],
-    [
-      "title"       => "Internet Software Architecture",
-      "description" => "Client-server models, HTTP, and how the web actually works.",
-      "image"       => "images/course-architecture.svg",
-      "alt"         => "Diagram of a client sending a request to a server and back",
-      "category"    => ["Level" => "Intermediate", "Length" => 10],
-    ],
-    [
-      "title"       => "Database Design with MySQL",
-      "description" => "Tables, relationships and queries for real applications.",
-      "image"       => "images/course-database.svg",
-      "alt"         => "Illustration of a database cylinder connected to a server",
-      "category"    => ["Level" => "Beginner", "Length" => 8],
-    ],
-    [
-      "title"       => "Academic Writing and Research",
-      "description" => "Referencing, structure and how to read a paper without drowning.",
-      "image"       => "images/resource-language.svg",
-      "alt"         => "Illustration of an open book beside a vocabulary list",
-      "category"    => ["Level" => "Beginner", "Length" => 6],
-    ],
-    [
-      "title"       => "Discrete Mathematics",
-      "description" => "Logic, sets and graph theory, the maths behind the code.",
-      "image"       => "images/resource-math.svg",
-      "alt"         => "Mathematics symbols: sigma, pi and a circle equation",
-      "category"    => ["Level" => "Intermediate", "Length" => 9],
-    ],
-    [
-      "title"       => "Research Methods Primer",
-      "description" => "A one-week crash course before the main research module starts.",
-      "image"       => "images/resource-science.svg",
-      "alt"         => "Illustration of a laboratory flask with an orbiting atom",
-      "category"    => ["Level" => "Beginner", "Length" => 1],
-    ],
-  ];
+  // Workshop 4 — the hard-coded array is gone, the database holds the courses
+  require __DIR__ . '/connect.php';
 
-  // Task 3 and 4 — every derived list now comes from a reusable function
-  $beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
-  $courseSummaries = getCourseSummaries($featuredCourses);
-  $totalWeeks      = getTotalWeeks($featuredCourses);
+  // Search, filter and pagination all read from the address bar
+  $search  = trim($_GET['q'] ?? '');
+  $filter  = trim($_GET['filter'] ?? '');
+  $page    = max(1, (int) ($_GET['page'] ?? 1));
+  $perPage = 10;
 
-  // Task 5 — calling it a second time is safe, require_once loads it only once
-  require_once 'functions.php';
+  $where = [];
+  $params = [];
+  if ($search !== '') {
+      $where[] = 'm.c_title LIKE :search';
+      $params['search'] = '%' . $search . '%';
+  }
+  if ($filter !== '') {
+      $where[] = 'm.cat_id = :filter';
+      $params['filter'] = $filter;
+  }
+  $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+
+  // the joins bring the level name and the stock icon in with the course
+  $fromSql = ' FROM workshop_3_Course m'
+           . ' JOIN workshop_3_Category cat ON cat.cat_id = m.cat_id'
+           . ' JOIN workshop_3_Resource r   ON r.res_id   = m.res_id';
+
+  $count = $pdo->prepare('SELECT COUNT(*)' . $fromSql . $whereSql);
+  $count->execute($params);
+  $totalRecords = (int) $count->fetchColumn();
+  $totalPages   = max(1, (int) ceil($totalRecords / $perPage));
+  $page         = min($page, $totalPages);
+  $offset       = ($page - 1) * $perPage;
+
+  $sql = 'SELECT m.c_id, m.c_title, m.c_description, m.c_length, m.c_image,'
+       . ' m.c_question, m.c_readMore, m.res_id, cat.cat_level, r.img_src, r.img_alt'
+       . $fromSql . $whereSql
+       . ' ORDER BY m.c_id DESC LIMIT :limit OFFSET :offset';
+
+  $stmt = $pdo->prepare($sql);
+  foreach ($params as $key => $value) {
+      $stmt->bindValue(':' . $key, $value);
+  }
+  $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+  $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+  $stmt->execute();
+  $rows = $stmt->fetchAll();
+
+  // the filter dropdown is built from the related table, never hard-coded
+  $categories = $pdo->query(
+      'SELECT cat_id, cat_level FROM workshop_3_Category ORDER BY cat_id'
+  )->fetchAll();
+
+  // the summary list still uses the Workshop 2 functions, now on real rows
+  $allCourses      = $pdo->query(
+      'SELECT c_title, c_length FROM workshop_3_Course ORDER BY c_id'
+  )->fetchAll();
+  $courseSummaries = getCourseSummaries($allCourses);
+  $totalWeeks      = getTotalWeeks($allCourses);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -158,40 +163,65 @@
 
       <section class="courses-section" id="courses">
         <h2>Current courses</h2>
-        <div class="resource-grid">
-          <?php foreach ($featuredCourses as $course): ?>
-            <article class="resource-card">
-              <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
-              <div class="resource-body">
-                <p class="resource-meta">
-                  <span><?= $course["category"]["Level"] ?></span><?= formatDuration($course["category"]["Length"]) ?>
-                </p>
-                <h3><?= $course["title"] ?></h3>
-                <p><?= $course["description"] ?></p>
-              </div>
-            </article>
-          <?php endforeach; ?>
-        </div>
-      </section>
+        <p><a href="add.php" class="button">Add course</a></p>
 
-      <section class="courses-section" id="beginner">
-        <h2>Beginner courses</h2>
-        <p>Filtered from the full list with <code>array_filter</code> —
-           <?= count($beginnerCourses) ?> of <?= count($featuredCourses) ?> courses.</p>
+        <form method="get" action="index.php" class="search-form">
+          <input type="search" name="q" placeholder="Search courses"
+                 value="<?= htmlspecialchars($search) ?>">
+          <select name="filter">
+            <option value="">All levels</option>
+            <?php foreach ($categories as $category): ?>
+              <option value="<?= (int) $category['cat_id'] ?>"
+                <?= $filter === (string) $category['cat_id'] ? 'selected' : '' ?>>
+                <?= htmlspecialchars($category['cat_level']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <button type="submit">Search</button>
+          <a href="index.php" class="resource-link">Reset</a>
+        </form>
+
         <div class="resource-grid">
-          <?php foreach ($beginnerCourses as $course): ?>
+          <?php if (!$rows): ?>
+            <p>No records found.</p>
+          <?php endif; ?>
+
+          <?php foreach ($rows as $row): ?>
             <article class="resource-card">
-              <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
+              <img src="<?= htmlspecialchars(courseImage($row)) ?>"
+                   alt="<?= htmlspecialchars($row['img_alt'] ?: $row['c_title']) ?>">
+
               <div class="resource-body">
                 <p class="resource-meta">
-                  <span><?= $course["category"]["Level"] ?></span><?= formatDuration($course["category"]["Length"]) ?>
+                  <span><?= htmlspecialchars($row['cat_level']) ?></span><?= htmlspecialchars(formatDuration((int) $row['c_length'])) ?>
                 </p>
-                <h3><?= $course["title"] ?></h3>
-                <p><?= $course["description"] ?></p>
+                <h3><?= htmlspecialchars($row['c_title']) ?></h3>
+                <p><?= htmlspecialchars($row['c_description'] ?? '') ?></p>
+                <p class="resource-meta"><?= htmlspecialchars($row['c_question'] ?? '') ?></p>
+                <p class="card-actions">
+                  <a href="edit.php?id=<?= (int) $row['c_id'] ?>" class="resource-link">Edit</a>
+                  <a href="delete.php?id=<?= (int) $row['c_id'] ?>" class="resource-link">Delete</a>
+                </p>
               </div>
             </article>
           <?php endforeach; ?>
         </div>
+
+        <p class="pagination">Page:
+          <?php
+          for ($i = 1; $i <= $totalPages; $i++) {
+              $linkParams = ['page' => $i];
+              if ($search !== '') {
+                  $linkParams['q'] = $search;
+              }
+              if ($filter !== '') {
+                  $linkParams['filter'] = $filter;
+              }
+              $url = 'index.php?' . http_build_query($linkParams);
+              echo '<a href="' . htmlspecialchars($url) . '">' . $i . '</a> ';
+          }
+          ?>
+        </p>
       </section>
 
       <section class="courses-section" id="glance">
