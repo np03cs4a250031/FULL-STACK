@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+  <rect width="400" height="220" fill="#CFCCD6"/>
+  <rect x="60" y="50" width="280" height="120" rx="8" fill="#322E18"/>
+  <text x="85" y="95" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#BBC2E2">&lt;/&gt;</text>
+  <text x="85" y="125" font-family="ui-monospace, Menlo, monospace" font-size="16" fill="#E7E5EC">function learn() {</text>
+  <text x="105" y="148" font-family="ui-monospace, Menlo, monospace" font-size="16" fill="#B7B5E4">return success;</text>
+  <text x="85" y="168" font-family="ui-monospace, Menlo, monospace" font-size="16" fill="#E7E5EC">}</text>
+</svg>

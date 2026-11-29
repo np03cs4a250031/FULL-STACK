@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+  <rect width="400" height="220" fill="#E7E5EC"/>
+  <rect x="70" y="60" width="110" height="140" rx="4" fill="#BBC2E2" stroke="#322E18" stroke-width="2"/>
+  <rect x="80" y="75" width="90" height="6" fill="#322E18"/>
+  <rect x="80" y="90" width="90" height="6" fill="#847979"/>
+  <rect x="80" y="105" width="60" height="6" fill="#847979"/>
+  <text x="250" y="110" font-family="Georgia, serif" font-size="46" fill="#322E18">A&#192;</text>
+  <text x="250" y="160" font-family="ui-monospace, monospace" font-size="20" fill="#6B6260">Vocabulary</text>
+</svg>
