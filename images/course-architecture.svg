@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220">
+  <rect width="400" height="220" fill="#CFCCD6"/>
+  <rect x="60" y="60" width="90" height="60" rx="6" fill="#E7E5EC" stroke="#322E18" stroke-width="2"/>
+  <text x="105" y="97" font-family="ui-monospace, monospace" font-size="14" text-anchor="middle" fill="#322E18">Client</text>
+  <rect x="250" y="60" width="90" height="60" rx="6" fill="#BBC2E2" stroke="#322E18" stroke-width="2"/>
+  <text x="295" y="97" font-family="ui-monospace, monospace" font-size="14" text-anchor="middle" fill="#322E18">Server</text>
+  <line x1="150" y1="80" x2="250" y2="80" stroke="#322E18" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="250" y1="100" x2="150" y2="100" stroke="#847979" stroke-width="2" marker-end="url(#arrow2)"/>
+  <text x="200" y="72" font-family="ui-monospace, monospace" font-size="11" text-anchor="middle" fill="#322E18">request</text>
+  <text x="200" y="116" font-family="ui-monospace, monospace" font-size="11" text-anchor="middle" fill="#6B6260">response</text>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#322E18"/></marker>
+    <marker id="arrow2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#847979"/></marker>
+  </defs>
+  <circle cx="105" cy="160" r="8" fill="#322E18"/>
+  <circle cx="295" cy="160" r="8" fill="#322E18"/>
+</svg>

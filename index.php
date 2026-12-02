@@ -1,3 +1,61 @@
+<?php
+  // Task 5 — the function library is essential, so load it once
+  require_once 'functions.php';
+
+  // Task 2 — the repeated course cards now live in one array
+  $featuredCourses = [
+    [
+      "title"       => "Full Stack Web Development",
+      "description" => "Twelve weeks covering HTML, CSS, JavaScript, PHP and MySQL.",
+      "image"       => "images/resource-programming.svg",
+      "alt"         => "Code editor illustration showing a short function",
+      "category"    => ["Level" => "Beginner", "Length" => 12],
+    ],
+    [
+      "title"       => "Internet Software Architecture",
+      "description" => "Client-server models, HTTP, and how the web actually works.",
+      "image"       => "images/course-architecture.svg",
+      "alt"         => "Diagram of a client sending a request to a server and back",
+      "category"    => ["Level" => "Intermediate", "Length" => 10],
+    ],
+    [
+      "title"       => "Database Design with MySQL",
+      "description" => "Tables, relationships and queries for real applications.",
+      "image"       => "images/course-database.svg",
+      "alt"         => "Illustration of a database cylinder connected to a server",
+      "category"    => ["Level" => "Beginner", "Length" => 8],
+    ],
+    [
+      "title"       => "Academic Writing and Research",
+      "description" => "Referencing, structure and how to read a paper without drowning.",
+      "image"       => "images/resource-language.svg",
+      "alt"         => "Illustration of an open book beside a vocabulary list",
+      "category"    => ["Level" => "Beginner", "Length" => 6],
+    ],
+    [
+      "title"       => "Discrete Mathematics",
+      "description" => "Logic, sets and graph theory, the maths behind the code.",
+      "image"       => "images/resource-math.svg",
+      "alt"         => "Mathematics symbols: sigma, pi and a circle equation",
+      "category"    => ["Level" => "Intermediate", "Length" => 9],
+    ],
+    [
+      "title"       => "Research Methods Primer",
+      "description" => "A one-week crash course before the main research module starts.",
+      "image"       => "images/resource-science.svg",
+      "alt"         => "Illustration of a laboratory flask with an orbiting atom",
+      "category"    => ["Level" => "Beginner", "Length" => 1],
+    ],
+  ];
+
+  // Task 3 and 4 — every derived list now comes from a reusable function
+  $beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
+  $courseSummaries = getCourseSummaries($featuredCourses);
+  $totalWeeks      = getTotalWeeks($featuredCourses);
+
+  // Task 5 — calling it a second time is safe, require_once loads it only once
+  require_once 'functions.php';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -100,27 +158,50 @@
 
       <section class="courses-section" id="courses">
         <h2>Current courses</h2>
-        <div class="courses-list">
-          <article>
-            <h3>Full Stack Web Development</h3>
-            <p>Twelve weeks covering HTML, CSS, JavaScript, PHP and MySQL.</p>
-            <ul>
-              <li>Week 1 — Flexbox and Grid foundations</li>
-              <li>Week 4 — Forms and validation</li>
-              <li>Week 8 — PHP and MySQL</li>
-              <li>Week 12 — Final project submission</li>
-            </ul>
-          </article>
-          <article>
-            <h3>Internet Software Architecture</h3>
-            <p>Client-server models, HTTP, and how the web actually works.</p>
-            <ul>
-              <li>Week 2 — The request/response cycle</li>
-              <li>Week 6 — APIs and JSON</li>
-              <li>Week 10 — Deployment and servers</li>
-            </ul>
-          </article>
+        <div class="resource-grid">
+          <?php foreach ($featuredCourses as $course): ?>
+            <article class="resource-card">
+              <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
+              <div class="resource-body">
+                <p class="resource-meta">
+                  <span><?= $course["category"]["Level"] ?></span><?= formatDuration($course["category"]["Length"]) ?>
+                </p>
+                <h3><?= $course["title"] ?></h3>
+                <p><?= $course["description"] ?></p>
+              </div>
+            </article>
+          <?php endforeach; ?>
         </div>
+      </section>
+
+      <section class="courses-section" id="beginner">
+        <h2>Beginner courses</h2>
+        <p>Filtered from the full list with <code>array_filter</code> —
+           <?= count($beginnerCourses) ?> of <?= count($featuredCourses) ?> courses.</p>
+        <div class="resource-grid">
+          <?php foreach ($beginnerCourses as $course): ?>
+            <article class="resource-card">
+              <img src="<?= $course["image"] ?>" alt="<?= $course["alt"] ?>">
+              <div class="resource-body">
+                <p class="resource-meta">
+                  <span><?= $course["category"]["Level"] ?></span><?= formatDuration($course["category"]["Length"]) ?>
+                </p>
+                <h3><?= $course["title"] ?></h3>
+                <p><?= $course["description"] ?></p>
+              </div>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      </section>
+
+      <section class="courses-section" id="glance">
+        <h2>Course at a glance</h2>
+        <ul class="announcement-list">
+          <?php foreach ($courseSummaries as $summary): ?>
+            <li><?= $summary ?></li>
+          <?php endforeach; ?>
+        </ul>
+        <p><strong>Total study time: <?= formatDuration($totalWeeks) ?></strong></p>
       </section>
 
       <section class="media-section" id="media">
@@ -133,13 +214,12 @@
 
         <div class="media-grid">
           <div class="media-block">
-            <h3>Inside a live session</h3>
-            <p>What a teacher-led class actually looks like before it becomes notes here.</p>
-            <video controls poster="images/teacher-classroom-poster.jpg" width="480">
-              <source src="media/teacher-classroom.mp4" type="video/mp4">
+            <h3>Platform tour</h3>
+            <p>A short narrated walkthrough of how to find and use resources.</p>
+            <video controls poster="images/video-poster.png" width="480">
+              <source src="media/platform-tour.mp4" type="video/mp4">
               Your browser does not support the video tag.
             </video>
-            <p class="media-credit">Footage: Max Fischer, Pexels License.</p>
           </div>
 
           <div class="media-block">
@@ -209,7 +289,7 @@
         <li><a href="#">Discord</a></li>
       </ul>
     </div>
-    <small>Built for 5CS045 Full Stack Web Development — Week 1 Workshop.</small>
+    <small>Built for 5CS045 Full Stack Web Development — Week 2 Workshop.</small>
   </footer>
 
 </body>
